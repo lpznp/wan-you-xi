@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0, minimum-scale=1.0">
+    <title>一起玩游戏吧</title>
+    <style>
+        :root {
+            --bg-start: #1a0a0f;
+            --bg-mid: #2d1018;
+            --bg-end: #0d0508;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'STHeiti', 'WenQuanYi Micro Hei', sans-serif;
+            background: radial-gradient(ellipse at center bottom, #3d1525 0%, #1a0a0f 40%, #0d0308 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            cursor: default;
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        /* 背景光晕 */
+        .bg-glow {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(60px);
+            opacity: 0.5;
+            animation: glowPulse 4s ease-in-out infinite;
+        }
+        .bg-glow.glow-1 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, rgba(255, 120, 150, 0.55) 0%, transparent 70%);
+            top: 18%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 0s;
+        }
+        .bg-glow.glow-2 {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 180, 130, 0.4) 0%, transparent 70%);
+            top: 22%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 1.5s;
+        }
+        .bg-glow.glow-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(200, 60, 90, 0.3) 0%, transparent 70%);
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 2.8s;
+        }
+
+        @keyframes glowPulse {
+            0%,
+            100% {
+                opacity: 0.4;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            25% {
+                opacity: 0.65;
+                transform: translate(-50%, -50%) scale(1.15);
+            }
+            50% {
+                opacity: 0.35;
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            75% {
+                opacity: 0.6;
+                transform: translate(-50%, -50%) scale(1.08);
+            }
+        }
+
+        /* 全屏居中容器 */
+        .fullscreen-center {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            transition: opacity 0.4s, visibility 0.4s;
+        }
+
+        .hidden-screen {
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        /* ========== 邀请界面 ========== */
+        .invite-content {
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out;
+            padding: 30px;
+            background: rgba(20, 5, 10, 0.5);
+            border-radius: 48px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 60px rgba(200, 60, 90, 0.3);
+        }
+        .invite-text {
+            font-size: clamp(26px, 6vw, 38px);
+            font-weight: 700;
+            color: #ffe0ea;
+            text-shadow: 0 0 15px rgba(255, 150, 180, 0.7);
+            margin-bottom: 40px;
+            letter-spacing: 0.05em;
+            line-height: 1.4;
+        }
+        .button-group {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 16px 40px;
+            font-size: clamp(18px, 4vw, 22px);
+            font-weight: 600;
+            border-radius: 60px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+            letter-spacing: 0.08em;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            user-select: none;
+        }
+        .btn:active {
+            transform: scale(0.94);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        .btn-yes {
+            background: linear-gradient(135deg, #f76b8c, #d43c5e);
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(220, 60, 90, 0.6);
+            border: 1px solid rgba(255, 200, 210, 0.4);
+        }
+        .btn-no {
+            background: rgba(50, 30, 40, 0.7);
+            color: #ddb0be;
+            border: 1px solid rgba(200, 120, 140, 0.4);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== 不行界面 ========== */
+        .no-content {
+            text-align: center;
+            animation: fadeInUp 0.6s ease-out;
+            padding: 30px;
+            background: rgba(20, 5, 10, 0.45);
+            border-radius: 48px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+        .cry-emoji {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: shake 1.2s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+        .no-sub-text {
+            font-size: clamp(18px, 4vw, 24px);
+            color: #e8b0be;
+            margin-bottom: 35px;
+            letter-spacing: 0.05em;
+            opacity: 0.9;
+        }
+
+        /* ========== 玫瑰界面 ========== */
+        .rose-plant {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: plantEntrance 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            pointer-events: auto;
+        }
+        @keyframes plantEntrance {
+            0% {
+                transform: translateY(60px) scale(0.5);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(-8px) scale(1.04);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .rose-head {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            z-index: 2;
+        }
+        .sepal {
+            position: absolute;
+            width: 18px;
+            height: 32px;
+            background: linear-gradient(to top, #3d6b35, #588a44, #4a7a3c);
+            border-radius: 30% 30% 50% 50% / 20% 20% 70% 70%;
+            z-index: 0;
+            transform-origin: center 90%;
+            bottom: 8px;
+            left: 50%;
+            margin-left: -9px;
+            opacity: 0.9;
+        }
+        .sepal:nth-child(1) { transform: rotate(0deg) translateY(-10px); }
+        .sepal:nth-child(2) { transform: rotate(60deg) translateY(-10px); }
+        .sepal:nth-child(3) { transform: rotate(120deg) translateY(-10px); }
+        .sepal:nth-child(4) { transform: rotate(180deg) translateY(-10px); }
+        .sepal:nth-child(5) { transform: rotate(240deg) translateY(-10px); }
+        .sepal:nth-child(6) { transform: rotate(300deg) translateY(-10px); }
+
+        .stem {
+            position: relative;
+            width: 8px;
+            height: 180px;
+            background: linear-gradient(to right, #3d7a30, #4d8d3c, #3d7a30);
+            border-radius: 4px;
+            z-index: 1;
+            margin-top: -12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        .stem::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 1px;
+            width: 2px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 1px;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 55px;
+            height: 28px;
+            background: linear-gradient(135deg, #3d7a30, #509040, #3d7a30);
+            border-radius: 5% 60% 5% 60%;
+            z-index: 0;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+            transform-origin: center center;
+        }
+        .leaf::after {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 25%;
+            width: 50%;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 1px;
+        }
+        .leaf.leaf-left { top: 65px; right: 50%; margin-right: 4px; transform: rotate(-35deg) scaleX(-1); }
+        .leaf.leaf-right { top: 90px; left: 50%; margin-left: 4px; transform: rotate(30deg); }
+        .leaf.leaf-left-2 { top: 120px; right: 50%; margin-right: 4px; transform: rotate(-25deg) scaleX(-1) scale(0.85); }
+        .leaf.leaf-right-2 { top: 140px; left: 50%; margin-left: 4px; transform: rotate(38deg) scale(0.8); }
+
+        .petal {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            transform-origin: center 82%;
+            pointer-events: auto;
+            transition: filter 0.3s;
+            will-change: transform;
+        }
+        .petal:hover {
+            filter: brightness(1.2);
+        }
+
+        .rose-center {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: radial-gradient(circle at 40% 40%, #6b1a2a, #3d0d16 80%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            box-shadow: 0 0 12px rgba(180, 40, 60, 0.5), inset 0 1px 2px rgba(255, 200, 180, 0.3);
+        }
+
+        .text-container {
+            margin-top: 30px;
+            text-align: center;
+            z-index: 3;
+            animation: textFadeIn 1.5s ease-out 0.6s forwards;
+            opacity: 0;
+            pointer-events: auto;
+        }
+        @keyframes textFadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .main-text {
+            font-size: clamp(32px, 7vw, 46px);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            background: linear-gradient(180deg, #ffe0e8 0%, #ffb8c9 30%, #e87890 60%, #c44565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 2px 8px rgba(200, 60, 90, 0.6));
+            line-height: 1.3;
+        }
+        .sub-text {
+            font-size: clamp(13px, 2.2vw, 16px);
+            color: rgba(255, 200, 210, 0.7);
+            letter-spacing: 0.12em;
+            margin-top: 6px;
+            font-weight: 300;
+        }
+
+        /* 飘落花瓣 */
+        .falling-petals-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .falling-petal {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        /* 粒子光点 */
+        .sparkle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 8;
+            animation: sparkleFloat var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+        @keyframes sparkleFloat {
+            0% { opacity: 0; transform: translate(var(--startX), var(--startY)) scale(0); }
+            25% { opacity: var(--peakOpacity); transform: translate(calc(var(--startX) + var(--driftX1)), calc(var(--startY) + var(--driftY1))) scale(1); }
+            50% { opacity: 0.5; transform: translate(calc(var(--startX) + var(--driftX2)), calc(var(--startY) + var(--driftY2))) scale(0.7); }
+            75% { opacity: 0.85; transform: translate(calc(var(--startX) + var(--driftX3)), calc(var(--startY) + var(--driftY3))) scale(1.2); }
+            100% { opacity: 0; transform: translate(calc(var(--startX) + var(--driftX4)), calc(var(--startY) + var(--driftY4))) scale(0.1); }
+        }
+
+        /* 点击爆发粒子 */
+        .burst-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 15;
+            border-radius: 50%;
+            animation: burstOut 0.9s ease-out forwards;
+        }
+        @keyframes burstOut {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 360px) {
+            .rose-head { width: 160px; height: 160px; }
+            .stem { height: 140px; width: 6px; }
+            .leaf { width: 42px; height: 22px; }
+            .leaf.leaf-left { top: 50px; }
+            .leaf.leaf-right { top: 70px; }
+            .leaf.leaf-left-2 { top: 95px; }
+            .leaf.leaf-right-2 { top: 110px; }
+            .sepal { width: 14px; height: 24px; margin-left: -7px; bottom: 6px; }
+            .text-container { margin-top: 20px; }
+            .main-text { font-size: 28px; }
+            .sub-text { font-size: 12px; }
+            .rose-center { width: 16px; height: 16px; }
+            .invite-text { font-size: 22px; }
+            .btn { padding: 14px 30px; font-size: 16px; }
+        }
+        @media (min-width: 768px) {
+            .rose-head { width: 240px; height: 240px; }
+            .stem { height: 210px; width: 10px; }
+            .leaf { width: 65px; height: 32px; }
+            .leaf.leaf-left { top: 75px; }
+            .leaf.leaf-right { top: 105px; }
+            .leaf.leaf-left-2 { top: 140px; }
+            .leaf.leaf-right-2 { top: 160px; }
+            .sepal { width: 22px; height: 38px; margin-left: -11px; bottom: 10px; }
+            .main-text { font-size: 50px; }
+            .sub-text { font-size: 18px; }
+            .rose-center { width: 28px; height: 28px; }
+            .invite-text { font-size: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景光晕 -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <!-- ========== 邀请界面 ========== -->
+    <div id="inviteScreen" class="fullscreen-center">
+        <div class="invite-content">
+            <div class="invite-text">今天能不能一起玩游戏</div>
+            <div class="button-group">
+                <button class="btn btn-yes" id="btnYes">可以</button>
+                <button class="btn btn-no" id="btnNo">不行</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 玫瑰界面 ========== -->
+    <div id="roseScreen" class="fullscreen-center hidden-screen">
+        <div class="rose-plant" id="rosePlant">
+            <div class="rose-head" id="roseHead">
+                <!-- 花萼由JS动态生成，但为了结构，预先留空 -->
+                <div class="rose-center"></div>
+            </div>
+            <div class="stem"></div>
+            <div class="leaf leaf-left"></div>
+            <div class="leaf leaf-right"></div>
+            <div class="leaf leaf-left-2"></div>
+            <div class="leaf leaf-right-2"></div>
+        </div>
+        <div class="text-container" id="roseTextContainer">
+            <div class="main-text">比心</div>
+            <div class="sub-text"> ❤️❤️❤️❤️ </div>
+        </div>
+    </div>
+
+    <!-- ========== 不行界面 ========== -->
+    <div id="noScreen" class="fullscreen-center hidden-screen">
+        <div class="no-content">
+            <div class="cry-emoji">😭</div>
+            <div class="no-sub-text">真的不能一起玩吗…</div>
+            <div class="button-group">
+                <button class="btn btn-no" id="btnReallyNo">真的不行</button>
+                <button class="btn btn-no" id="btnBusy">今天忙，没空</button>
+                <button class="btn btn-yes" id="btnPlayAnyway">勉为其难陪你一下吧</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 休息关怀界面 ========== -->
+<div id="restScreen" class="fullscreen-center hidden-screen">
+    <div class="no-content">   <!-- 复用不行界面的卡片样式 -->
+        <div class="cry-emoji" style="font-size: 100px;">❤️</div>
+        <div class="no-sub-text">好好休息，想聊天就踢我</div>
+        <!-- 如果想让用户能返回，可以不加按钮，或者加一个返回按钮，根据你的需求这里没要求按钮 -->
+    </div>
+</div>
+
+    <!-- 飘落花瓣层（全局） -->
+    <div class="falling-petals-layer" id="fallingPetalsLayer"></div>
+
+    <!-- 粒子光点层（全局） -->
+    <div id="sparklesContainer"></div>
+
+    <script>
+        (function() {
+            // ---------- 获取界面元素 ----------
+            const inviteScreen = document.getElementById('inviteScreen');
+            const roseScreen = document.getElementById('roseScreen');
+            const noScreen = document.getElementById('noScreen');
+            const rosePlant = document.getElementById('rosePlant');
+            const roseHead = document.getElementById('roseHead');
+            const roseCenter = roseHead.querySelector('.rose-center');
+
+            // ---------- 玫瑰花瓣生成相关变量 ----------
+            let allPetals = [];
+            let roseInitialized = false;
+            let breathAnimId = null;
+
+            // 花瓣层配置
+            const layerConfigs = [
+                { count: 7, width: 38, height: 60, gradient: ['#ffb3c6', '#f4728a', '#e85470'], offsetAngle: 0, distanceRatio: 0.38, zIndex: 1 },
+                { count: 7, width: 34, height: 54, gradient: ['#ff9db5', '#f0627e', '#e04862'], offsetAngle: 25, distanceRatio: 0.30, zIndex: 2 },
+                { count: 6, width: 30, height: 48, gradient: ['#ff859f', '#e8506e', '#d43c56'], offsetAngle: 10, distanceRatio: 0.23, zIndex: 3 },
+                { count: 6, width: 26, height: 42, gradient: ['#f8708a', '#e0445e', '#c83048'], offsetAngle: 35, distanceRatio: 0.17, zIndex: 4 },
+                { count: 5, width: 22, height: 36, gradient: ['#e85d78', '#d03852', '#b8253e'], offsetAngle: 18, distanceRatio: 0.11, zIndex: 5 },
+                { count: 5, width: 18, height: 28, gradient: ['#d84862', '#c02a42', '#a01830'], offsetAngle: 42, distanceRatio: 0.06, zIndex: 6 },
+                { count: 4, width: 14, height: 20, gradient: ['#c43550', '#a82038', '#8a1028'], offsetAngle: 22, distanceRatio: 0.02, zIndex: 7 },
+            ];
+
+            function initRosePetals() {
+                if (roseInitialized) return;
+                // 清除可能已有的花瓣（避免重复）
+                const existingPetals = roseHead.querySelectorAll('.petal');
+                existingPetals.forEach(p => p.remove());
+                allPetals = [];
+
+                const headRect = roseHead.getBoundingClientRect();
+                const headCenterX = headRect.width / 2;
+                const headCenterY = headRect.height / 2;
+
+                layerConfigs.forEach((config) => {
+                    const count = config.count;
+                    const angleStep = 360 / count;
+                    for (let i = 0; i < count; i++) {
+                        const angleDeg = angleStep * i + config.offsetAngle;
+                        const angleRad = (angleDeg * Math.PI) / 180;
+                        const distance = config.distanceRatio * Math.min(headCenterX, headCenterY) * 1.6;
+
+                        const petal = document.createElement('div');
+                        petal.classList.add('petal');
+                        petal.style.width = config.width + 'px';
+                        petal.style.height = config.height + 'px';
+                        petal.style.zIndex = config.zIndex;
+
+                        const grad = config.gradient;
+                        petal.style.background = `
+                            radial-gradient(ellipse at 50% 25%,
+                                ${grad[0]} 0%,
+                                ${grad[1]} 45%,
+                                ${grad[2]} 100%)
+                        `;
+                        petal.style.boxShadow = `
+                            inset 0 -3px 6px rgba(0,0,0,0.25),
+                            0 2px 8px rgba(0,0,0,0.2),
+                            0 0 4px rgba(255,180,200,0.3)
+                        `;
+
+                        const px = headCenterX + Math.cos(angleRad) * distance - config.width / 2;
+                        const py = headCenterY + Math.sin(angleRad) * distance - config.height * 0.75;
+                        petal.style.left = px + 'px';
+                        petal.style.top = py + 'px';
+                        petal.style.transform = `rotate(${angleDeg + 90}deg)`;
+
+                        petal.dataset.baseAngle = angleDeg + 90;
+                        petal.dataset.distance = distance;
+                        petal.dataset.layerZIndex = config.zIndex;
+
+                        roseHead.insertBefore(petal, roseCenter);
+                        allPetals.push(petal);
+                    }
+                });
+
+                // 生成花萼
+                const sepalAngles = [0, 60, 120, 180, 240, 300];
+                sepalAngles.forEach(angle => {
+                    const sepal = document.createElement('div');
+                    sepal.classList.add('sepal');
+                    sepal.style.transform = `rotate(${angle}deg) translateY(-10px)`;
+                    roseHead.appendChild(sepal);
+                });
+
+                roseInitialized = true;
+            }
+
+            // 呼吸动画
+            function startBreathAnimation() {
+                if (breathAnimId) cancelAnimationFrame(breathAnimId);
+                function animateBreath(timestamp) {
+                    const breathTime = timestamp * 0.001;
+                    const breathScale = 1 + Math.sin(breathTime * 1.3) * 0.015;
+                    allPetals.forEach((petal) => {
+                        const baseAngle = parseFloat(petal.dataset.baseAngle);
+                        const dist = parseFloat(petal.dataset.distance);
+                        const angleRad = ((baseAngle - 90) * Math.PI) / 180;
+                        const adjustedDist = dist * breathScale;
+                        const headRect = roseHead.getBoundingClientRect();
+                        const headCenterX = headRect.width / 2;
+                        const headCenterY = headRect.height / 2;
+                        const px = headCenterX + Math.cos(angleRad) * adjustedDist - parseFloat(petal.style.width) / 2;
+                        const py = headCenterY + Math.sin(angleRad) * adjustedDist - parseFloat(petal.style.height) * 0.75;
+                        petal.style.left = px + 'px';
+                        petal.style.top = py + 'px';
+                    });
+                    breathAnimId = requestAnimationFrame(animateBreath);
+                }
+                breathAnimId = requestAnimationFrame(animateBreath);
+            }
+
+            // ---------- 飘落花瓣系统 ----------
+            const fallingLayer = document.getElementById('fallingPetalsLayer');
+            const fallingPetals = [];
+            const MAX_FALLING_PETALS = 28;
+            const petalColors = [
+                ['#ffb8cc', '#f2809e'],
+                ['#ffc4d6', '#f590aa'],
+                ['#ffa8bf', '#e87090'],
+                ['#ffd0dd', '#f6a0b8'],
+                ['#ff9db5', '#e86080'],
+                ['#ffbfd0', '#f388a2'],
+            ];
+
+            function createFallingPetal() {
+                const el = document.createElement('div');
+                el.classList.add('falling-petal');
+                const size = 8 + Math.random() * 22;
+                const width = size * (0.55 + Math.random() * 0.4);
+                const height = size * (0.9 + Math.random() * 0.7);
+                el.style.width = width + 'px';
+                el.style.height = height + 'px';
+                const colorPair = petalColors[Math.floor(Math.random() * petalColors.length)];
+                el.style.background = `radial-gradient(ellipse at 50% 25%, ${colorPair[0]} 0%, ${colorPair[1]} 100%)`;
+                el.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+                el.style.left = (Math.random() * 100) + '%';
+                el.style.top = -(height + Math.random() * 80) + 'px';
+                el.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+                const data = {
+                    el: el,
+                    x: parseFloat(el.style.left),
+                    y: parseFloat(el.style.top),
+                    speedY: 0.6 + Math.random() * 2.2,
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 3.5,
+                    amplitude: 15 + Math.random() * 50,
+                    phase: Math.random() * Math.PI * 2,
+                    freq: 0.008 + Math.random() * 0.025,
+                    size: size,
+                };
+                fallingLayer.appendChild(el);
+                fallingPetals.push(data);
+                if (fallingPetals.length > MAX_FALLING_PETALS) {
+                    const old = fallingPetals.shift();
+                    old.el.remove();
+                }
+            }
+
+            // 初始化飘落花瓣
+            for (let i = 0; i < MAX_FALLING_PETALS; i++) {
+                const el = document.createElement('div');
+                el.classList.add('falling-petal');
+                const size = 8 + Math.random() * 22;
+                const width = size * (0.55 + Math.random() * 0.4);
+                const height = size * (0.9 + Math.random() * 0.7);
+                el.style.width = width + 'px';
+                el.style.height = height + 'px';
+                const colorPair = petalColors[Math.floor(Math.random() * petalColors.length)];
+                el.style.background = `radial-gradient(ellipse at 50% 25%, ${colorPair[0]} 0%, ${colorPair[1]} 100%)`;
+                el.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+                el.style.left = (Math.random() * 100) + '%';
+                el.style.top = (Math.random() * 100) + '%';
+                el.style.transform = `rotate(${Math.random() * 360}deg)`;
+                const data = {
+                    el: el,
+                    x: parseFloat(el.style.left),
+                    y: parseFloat(el.style.top),
+                    speedY: 0.6 + Math.random() * 2.2,
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 3.5,
+                    amplitude: 15 + Math.random() * 50,
+                    phase: Math.random() * Math.PI * 2,
+                    freq: 0.008 + Math.random() * 0.025,
+                    size: size,
+                };
+                fallingLayer.appendChild(el);
+                fallingPetals.push(data);
+            }
+
+            function animateFallingPetals(timestamp) {
+                const t = timestamp * 0.001;
+                const vh = window.innerHeight;
+                const vw = window.innerWidth;
+                fallingPetals.forEach((data) => {
+                    data.y += data.speedY;
+                    data.rotation += data.rotSpeed;
+                    const swayX = Math.sin(t * data.freq * 60 + data.phase) * data.amplitude;
+                    data.x += data.speedX + swayX * 0.03;
+                    if (data.y > vh + data.size) {
+                        data.y = -(data.size + Math.random() * 60);
+                        data.x = Math.random() * 100;
+                        data.speedY = 0.6 + Math.random() * 2.2;
+                        data.speedX = (Math.random() - 0.5) * 0.7;
+                        data.rotSpeed = (Math.random() - 0.5) * 3.5;
+                        data.el.style.opacity = (0.45 + Math.random() * 0.5).toFixed(2);
+                    }
+                    if (data.x < -data.size) data.x = vw + data.size;
+                    if (data.x > vw + data.size) data.x = -data.size;
+                    data.el.style.left = data.x + '%';
+                    data.el.style.top = data.y + 'px';
+                    data.el.style.transform = `rotate(${data.rotation}deg)`;
+                });
+                requestAnimationFrame(animateFallingPetals);
+            }
+            requestAnimationFrame(animateFallingPetals);
+
+            setInterval(() => {
+                if (fallingPetals.length < MAX_FALLING_PETALS - 3) createFallingPetal();
+            }, 2000);
+
+            // ---------- 闪光粒子 ----------
+            const sparklesContainer = document.getElementById('sparklesContainer');
+            const MAX_SPARKLES = 20;
+
+            function createSparkle() {
+                const el = document.createElement('div');
+                el.classList.add('sparkle');
+                const size = 2 + Math.random() * 5;
+                el.style.width = size + 'px';
+                el.style.height = size + 'px';
+                el.style.background = Math.random() > 0.5 ? 'rgba(255,220,200,0.9)' : 'rgba(255,200,180,0.85)';
+                el.style.boxShadow = `0 0 ${size*2}px ${size}px rgba(255,200,170,0.6)`;
+
+                const plantRect = rosePlant.getBoundingClientRect();
+                const cx = plantRect.left + plantRect.width / 2;
+                const cy = plantRect.top + plantRect.height * 0.35;
+                const radius = 80 + Math.random() * 180;
+                const angle = Math.random() * Math.PI * 2;
+                const startX = cx + Math.cos(angle) * radius;
+                const startY = cy + Math.sin(angle) * radius;
+
+                el.style.setProperty('--startX', startX + 'px');
+                el.style.setProperty('--startY', startY + 'px');
+                el.style.setProperty('--driftX1', (Math.random() - 0.5) * 60 + 'px');
+                el.style.setProperty('--driftY1', (Math.random() - 0.5) * 60 - 30 + 'px');
+                el.style.setProperty('--driftX2', (Math.random() - 0.5) * 100 + 'px');
+                el.style.setProperty('--driftY2', (Math.random() - 0.5) * 100 - 50 + 'px');
+                el.style.setProperty('--driftX3', (Math.random() - 0.5) * 80 + 'px');
+                el.style.setProperty('--driftY3', (Math.random() - 0.5) * 80 - 20 + 'px');
+                el.style.setProperty('--driftX4', (Math.random() - 0.5) * 120 + 'px');
+                el.style.setProperty('--driftY4', (Math.random() - 0.5) * 120 - 60 + 'px');
+                el.style.setProperty('--duration', (2.5 + Math.random() * 5) + 's');
+                el.style.setProperty('--delay', (Math.random() * 6) + 's');
+                el.style.setProperty('--peakOpacity', (0.5 + Math.random() * 0.5).toFixed(2));
+                el.style.left = startX + 'px';
+                el.style.top = startY + 'px';
+                sparklesContainer.appendChild(el);
+
+                const totalDuration = parseFloat(el.style.getPropertyValue('--duration')) + parseFloat(el.style.getPropertyValue('--delay'));
+                setTimeout(() => {
+                    el.remove();
+                    if (sparklesContainer.children.length < MAX_SPARKLES) createSparkle();
+                }, totalDuration * 1000 + 500);
+            }
+
+            for (let i = 0; i < MAX_SPARKLES; i++) {
+                setTimeout(() => createSparkle(), i * 300);
+            }
+            setInterval(() => {
+                if (sparklesContainer.children.length < MAX_SPARKLES) createSparkle();
+            }, 1500);
+
+            // ---------- 点击爆发 ----------
+            document.addEventListener('click', function(e) {
+                const cx = e.clientX;
+                const cy = e.clientY;
+                const count = 12 + Math.floor(Math.random() * 16);
+                for (let i = 0; i < count; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('burst-particle');
+                    const size = 3 + Math.random() * 9;
+                    particle.style.width = size + 'px';
+                    particle.style.height = size + 'px';
+                    particle.style.left = cx + 'px';
+                    particle.style.top = cy + 'px';
+                    const angle = Math.random() * Math.PI * 2;
+                    const dist = 30 + Math.random() * 80;
+                    const bx = Math.cos(angle) * dist;
+                    const by = Math.sin(angle) * dist;
+                    particle.style.setProperty('--bx', bx + 'px');
+                    particle.style.setProperty('--by', by + 'px');
+                    const hue = 340 + Math.random() * 30;
+                    const sat = 70 + Math.random() * 30;
+                    const light = 50 + Math.random() * 35;
+                    particle.style.background = `hsl(${hue}, ${sat}%, ${light}%)`;
+                    particle.style.boxShadow = `0 0 ${size}px rgba(255,150,180,0.7)`;
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 950);
+                }
+                // 补充飘落花瓣
+                for (let i = 0; i < 5; i++) {
+                    createFallingPetal();
+                }
+            });
+
+            // ---------- 界面切换逻辑 ----------
+            function hideAllScreens() {
+                inviteScreen.classList.add('hidden-screen');
+                roseScreen.classList.add('hidden-screen');
+                noScreen.classList.add('hidden-screen');
+                restScreen.classList.add('hidden-screen');
+            }
+
+            function showInviteScreen() {
+                hideAllScreens();
+                inviteScreen.classList.remove('hidden-screen');
+            }
+
+            function showRoseScreen() {
+                hideAllScreens();
+                roseScreen.classList.remove('hidden-screen');
+                // 重置玫瑰入场动画
+                rosePlant.style.animation = 'none';
+                void rosePlant.offsetWidth;
+                rosePlant.style.animation = '';
+                // 重置文字动画
+                const textContainer = document.getElementById('roseTextContainer');
+                textContainer.style.animation = 'none';
+                void textContainer.offsetWidth;
+                textContainer.style.animation = '';
+                // 确保花瓣已初始化
+                if (!roseInitialized) {
+                    initRosePetals();
+                    startBreathAnimation();
+                }
+            }
+
+            function showNoScreen() {
+                hideAllScreens();
+                noScreen.classList.remove('hidden-screen');
+            }
+
+            function showRestScreen() {
+                hideAllScreens();
+                restScreen.classList.remove('hidden-screen');
+            }
+
+            // 绑定按钮事件
+            document.getElementById('btnYes').addEventListener('click', function(e) {
+                e.stopPropagation();
+                showRoseScreen();
+            });
+
+            document.getElementById('btnNo').addEventListener('click', function(e) {
+                e.stopPropagation();
+                showNoScreen();
+            });
+
+            document.getElementById('btnReallyNo').addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                // 1. 让按钮越点越小
+                let currentScale = parseFloat(this.dataset.scale || 1);   // 获取当前缩放值，初始为1
+                const minScale = 0.4;         // 最小能缩到的比例（可自己改，0.4 = 40% 原始大小）
+                const shrinkFactor = 0.85;    // 每次点击缩放系数（可自己改，数值越小缩得越快）
+                
+                let newScale = currentScale * shrinkFactor;
+                if (newScale < minScale) newScale = minScale;
+                
+                this.dataset.scale = newScale;
+                this.style.transform = 'scale(' + newScale + ')';
+                this.style.transition = 'transform 0.25s ease';   // 平滑过渡
+                
+                // 2. 保留原有的“重复刷新不行界面”逻辑
+                noScreen.classList.add('hidden-screen');
+                setTimeout(() => {
+                    noScreen.classList.remove('hidden-screen');
+                }, 100);
+            });
+
+            document.getElementById('btnPlayAnyway').addEventListener('click', function(e) {
+                e.stopPropagation();
+                showRoseScreen();
+            });
+
+            document.getElementById('btnBusy').addEventListener('click', function(e) {
+                e.stopPropagation();
+                showRestScreen();
+            });
+
+            // 窗口大小改变时重新生成花瓣（如果玫瑰界面可见）
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    // 如果玫瑰界面可见，重新初始化花瓣
+                    if (!roseScreen.classList.contains('hidden-screen')) {
+                        // 移除旧花瓣
+                        const existingPetals = roseHead.querySelectorAll('.petal');
+                        existingPetals.forEach(p => p.remove());
+                        const existingSepals = roseHead.querySelectorAll('.sepal');
+                        existingSepals.forEach(s => s.remove());
+                        allPetals = [];
+                        roseInitialized = false;
+                        initRosePetals();
+                    }
+                    // 刷新粒子
+                    sparklesContainer.innerHTML = '';
+                    for (let i = 0; i < MAX_SPARKLES; i++) {
+                        setTimeout(() => createSparkle(), i * 200);
+                    }
+                }, 300);
+            });
+
+            // 初始显示邀请界面
+            showInviteScreen();
+
+            console.log('💐 准备好啦！点击按钮开始互动吧~');
+        })();
+    </script>
+</body>
+</html>
